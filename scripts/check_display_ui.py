@@ -126,6 +126,8 @@ struct RemoteSwitchStatus{bool battery_valid=true;unsigned battery_percent=93;};
 bool get_remote_switch_status(RemoteSwitchStatus& s){s={};return true;}
 }
 namespace SCREEN {
+bool rotate_180 = false;
+bool ui_config_get_rotation_180() { return rotate_180; }
 enum class RenderMode {Full};
 struct DashboardPage {void render(RenderMode);void draw_protect_tag(uint16_t,uint16_t,const char*,ProtectState_t);};
 struct BatteryPage {void render(RenderMode);};
@@ -233,6 +235,22 @@ int main() {
  }
  UI::OutputView output;output.state=UI::OutputVisual::On;std::strcpy(output.label,"ON");UI::set_output_view(output);
  DashboardPage main;main.render(RenderMode::Full);snapshot("01-main");
+ const auto pixel = [](int x, int y) { return double_buffer.data[0][y * WIDTH + x]; };
+ const auto green = ST7789::color_t(UI::CURRENT).get_color_raw_big_endian();
+ const auto check_arrow = [&](bool right) {
+   const int head_x = right ? 216 : 179;
+   assert(pixel(head_x,115)==green && pixel(head_x,127)==green);
+   assert(pixel(197,120)==green && pixel(197,121)==green && pixel(197,122)==green);
+   assert(pixel(197,119)==0 && pixel(197,123)==0);
+   const int dot_x = right ? 175 : 220;
+   assert(pixel(dot_x,121)==green && pixel(dot_x,118)==green && pixel(dot_x,124)==green);
+ };
+ const auto sampled_current = state.current_uA;
+ state.current_uA = -3250000;main.render(RenderMode::Full);check_arrow(true);snapshot("current-negative");
+ rotate_180 = true;main.render(RenderMode::Full);check_arrow(false);
+ rotate_180 = false;state.current_uA = 3250000;main.render(RenderMode::Full);check_arrow(false);snapshot("current-positive");
+ state.current_uA = 0;main.render(RenderMode::Full);assert(pixel(170,121)==green && pixel(216,115)==0);snapshot("current-zero-on");
+ state.current_uA = sampled_current;
  BatteryPage energy;energy.render(RenderMode::Full);snapshot("02-energy");
  for(unsigned i=0;i<61;++i){ticks=i*500;state.voltage_mV=uint16_t(15000+5000*std::sin(i/8.0));CurveHistory::instance().poll(ticks);}
  CurvePage curve;curve.render(RenderMode::Full);snapshot("03-curve");

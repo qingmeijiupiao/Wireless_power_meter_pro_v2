@@ -43,8 +43,8 @@ void number(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const char *value, S
 void badge(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const char *value, ST7789::color_t fg, ST7789::color_t bg,
            const Font_t &font = DENGB16);
 void output_dot(bool enabled);
-/** 主页完整状态胶囊；其他页面的输出图标共享相同显示数据。 */
-void output_capsule(uint16_t x = 162, uint16_t y = 110);
+/** 主页输出状态胶囊。电流方向以当前屏幕坐标表示，0 显示原有状态文字。 */
+void output_capsule(int8_t current_direction = 0);
 /** 短提示只覆盖底栏；其他页面检测中临时显示紧凑状态。 */
 void output_feedback_overlay(bool dashboard);
 /** 全局开启前保护提示；由 screen_task 在页面绘制后调用。 */

@@ -14,6 +14,7 @@
 
 #include "DENGB16.h"
 #include "DENGB44_NUM.h"
+#include "config/display_config.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "global_state.h"
@@ -97,7 +98,10 @@ void DashboardPage::render(RenderMode mode) {
     }
     UI::badge(94, 113, 18, 16, "T", UI::MUTED, UI::PANEL, DENGB16);
     UI::text(114, 113, 44, 18, line, UI::CURRENT);
-    UI::output_capsule();
+    // In the default orientation, negative current flows toward the right-hand terminal.
+    int8_t current_direction = (state.current_uA < 0) - (state.current_uA > 0);
+    if (ui_config_get_rotation_180()) current_direction = -current_direction;
+    UI::output_capsule(current_direction);
 }
 
 /**

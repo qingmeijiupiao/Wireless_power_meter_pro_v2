@@ -166,25 +166,45 @@ ST7789::color_t output_color() {
     default: return MUTED;
     }
 }
+
+void draw_output_arrow(uint16_t x, uint16_t y, bool points_right, ST7789::color_t color) {
+    constexpr uint8_t width = 52;
+    const auto column = [x, points_right](uint8_t index) {
+        return x + (points_right ? index : width - 1 - index);
+    };
+    ST7789::fill_round_rect(column(points_right ? 0 : 6), y - 3, 7, 7, 3, color, ST7789::BLACK);
+    ST7789::fill_rect(column(points_right ? 3 : 44), y - 1, 42, 3, color);
+    constexpr uint8_t head_heights[] = {13, 13, 11, 11, 9, 7, 5, 3};
+    for (uint8_t index = 0; index < sizeof(head_heights); ++index) {
+        const uint8_t height = head_heights[index];
+        ST7789::fill_rect(column(44 + index), y - height / 2, 1, height, color);
+    }
+}
 } // namespace
 
 void set_output_view(const OutputView& view) { current_output_view = view; }
 const OutputView& output_view() { return current_output_view; }
 
-void output_capsule(uint16_t x, uint16_t y) {
+void output_capsule(int8_t current_direction) {
+    constexpr uint16_t x = 162;
+    constexpr uint16_t y = 110;
     const auto& view = current_output_view;
     const auto color = output_color();
     // 纯黑底只保留边框和状态色，文字背景与主页其他区域一致。
     ST7789::fill_round_rect(x, y, 72, 23, 6, ST7789::BLACK, ST7789::BLACK);
     ST7789::draw_round_rect(x, y, 72, 23, 6, view.pressed ? 2 : 1,
                            view.pressed ? ST7789::WHITE : color, ST7789::BLACK);
-    if (view.state == OutputVisual::Checking) {
-        for (uint8_t i = 0; i < 3; ++i)
-            ST7789::fill_rect(x + 5, y + 6 + i * 4, 4, 3, i == view.animation ? color : GRID);
+    if (view.state == OutputVisual::On && current_direction != 0) {
+        draw_output_arrow(x + 10, y + 11, current_direction > 0, color);
     } else {
-        ST7789::fill_round_rect(x + 5, y + 8, 7, 7, 3, color, ST7789::BLACK);
+        if (view.state == OutputVisual::Checking) {
+            for (uint8_t i = 0; i < 3; ++i)
+                ST7789::fill_rect(x + 5, y + 6 + i * 4, 4, 3, i == view.animation ? color : GRID);
+        } else {
+            ST7789::fill_round_rect(x + 5, y + 8, 7, 7, 3, color, ST7789::BLACK);
+        }
+        text(x + 15, y + 3, 52, 17, view.label, color, ST7789::BLACK, DENGB16, Align::Center);
     }
-    text(x + 15, y + 3, 52, 17, view.label, color, ST7789::BLACK, DENGB16, Align::Center);
     // 旁路使用独立蓝色标记，避免与 ON 的绿色混为一谈。
     if (view.bypassed) ST7789::fill_rect(x + 23, y + 20, 26, 2, CYAN);
 }
