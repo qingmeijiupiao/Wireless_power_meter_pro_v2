@@ -27,7 +27,12 @@ class FakePage:public Page {
     PageId id()const override{return value;}
     const char* title()const override{return "fake";}
     uint32_t refresh_interval_ms()const override{return UiHost::periods[static_cast<int>(value)];}
-    bool handle_button(ButtonId,ButtonEvent)override{++UiHost::page_events;return false;}
+    bool handle_button(ButtonId button,ButtonEvent event)override{
+        UiHost::last_button=button;
+        UiHost::last_event=event;
+        ++UiHost::page_events;
+        return false;
+    }
     void render(RenderMode)override{
         UiHost::dialog=false;
         ++UiHost::page_renders;
@@ -194,5 +199,15 @@ int main(){
     view=feedback.update(status,2800,false);
     assert(view.state==UI::OutputVisual::Off && !view.detail[0]);
     assert(UiHost::requests==before_press+1);
-    puts("PASS: real UIManager: per-page deadlines, early event wake, static modal, history, modal keys, overload budget, tick wrap");
+    UiHost::rotate_180=true;
+    const int page=UiHost::current_page;
+    assert(ui.post_button_event(ButtonId::Previous,ButtonEvent::SHORT_PRESS));
+    ui.loop_once();assert(UiHost::current_page==(page+1)%5 && UiHost::last_button==ButtonId::Side);
+    assert(ui.post_button_event(ButtonId::Side,ButtonEvent::SHORT_PRESS));
+    ui.loop_once();assert(UiHost::current_page==page && UiHost::last_button==ButtonId::Previous);
+    assert(ui.post_button_event(ButtonId::Previous,ButtonEvent::LONG_PRESS));
+    ui.loop_once();assert(UiHost::last_button==ButtonId::Side && UiHost::last_event==ButtonEvent::LONG_PRESS);
+    assert(ui.post_button_event(ButtonId::Main,ButtonEvent::PRESS));
+    ui.loop_once();assert(UiHost::requests==before_press+2 && UiHost::last_button==ButtonId::Main);
+    puts("PASS: real UIManager: per-page deadlines, early event wake, static modal, history, modal keys, overload budget, tick wrap, rotated navigation");
 }

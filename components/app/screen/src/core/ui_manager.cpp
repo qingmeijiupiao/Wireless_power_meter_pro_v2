@@ -239,6 +239,9 @@ void UIManager::process_button_events() {
 }
 
 void UIManager::handle_button(ButtonId button, ButtonEvent event) {
+    if (button != ButtonId::Main && ui_config_get_rotation_180()) {
+        button = button == ButtonId::Side ? ButtonId::Previous : ButtonId::Side;
+    }
     if (protection_dialog_active_) {
         if (event == ButtonEvent::PRESS || event == ButtonEvent::SHORT_PRESS ||
             event == ButtonEvent::DOUBLE_CLICK || event == ButtonEvent::LONG_PRESS) {

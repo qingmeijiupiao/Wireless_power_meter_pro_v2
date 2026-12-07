@@ -27,6 +27,9 @@ inline int page_renders=0, transfers=0;
 inline uint32_t periods[]={67,250,200,500,200};
 inline std::vector<uint32_t> render_times, history_times;
 inline int current_page=0;
+inline bool rotate_180=false;
+inline SCREEN::ButtonId last_button=SCREEN::ButtonId::Main;
+inline ButtonEvent last_event=ButtonEvent::PRESS;
 }
 namespace ST7789 {
 enum class Rotation { Horizontal, HorizontalMirror };
@@ -36,7 +39,7 @@ inline void copy_buffers(){}
 inline void sync_buffers(){++UiHost::transfers;}
 }
 namespace SCREEN {
-inline bool ui_config_get_rotation_180(){return false;}
+inline bool ui_config_get_rotation_180(){return UiHost::rotate_180;}
 inline uint8_t ui_config_get_backlight_level(){return 1;}
 inline int backlight_value_from_level(uint8_t){return 1;}
 inline void draw_edit_indicator(){}
