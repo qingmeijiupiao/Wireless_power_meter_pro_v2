@@ -1,9 +1,9 @@
 esp_toml_version = 1.0
-firmware_images_url = "https://cdn.jsdelivr.net/gh/qingmeijiupiao/Wireless_power_meter_pro_v2@f9c405d257a23c1ce966683159ff7ecf26dc03aa/firmware/v0.8.0/"
+firmware_images_url = "https://cdn.jsdelivr.net/gh/qingmeijiupiao/Wireless_power_meter_pro_v2@4b7495d295b0da2ccb5854bc329edf217296b419/firmware/v0.9.0/"
 supported_apps = ["Wireless_power_meter_pro_v2"]
 
 ["Wireless_power_meter_pro_v2"]
-image.esp32c6 = "Wireless_power_meter_pro_v2_merged_v0.8.0.bin"
+image.esp32c6 = "Wireless_power_meter_pro_v2_merged_v0.9.0.bin"
 description = "Pro V2 版本功率计固件-手动烧录"
 android_app_url = ""
 ios_app_url = ""
