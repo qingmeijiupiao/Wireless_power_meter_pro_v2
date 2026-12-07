@@ -17,6 +17,7 @@
 #include "protect.h"
 #include "power_output.h"
 #include "st7789.h"
+#include "config/display_config.h"
 #include "core/ui_manager.h"
 #include "start_logo.h"
 
@@ -110,15 +111,16 @@ esp_err_t init_buttons() {
 void screen_task(void* arg) {
     (void)arg;
 
-    static ST7789::Config cfg = make_lcd_config();
-    esp_err_t             ret = ST7789::init(&cfg, ST7789::Rotation::Horizontal);
+    static const ST7789::Config cfg = make_lcd_config();
+    const auto rotation = ui_config_get_rotation_180() ? ST7789::Rotation::HorizontalMirror
+                                                       : ST7789::Rotation::Horizontal;
+    const esp_err_t ret = ST7789::init(&cfg, rotation);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "ST7789 init failed");
         vTaskDelete(nullptr);
         return;
     }
 
-    UIManager::instance().apply_saved_display_config();
     ST7789::fill_screen(ST7789::BLACK);
     const uint32_t logo_duration_ms = get_start_logo_duration_ms();
     if (logo_duration_ms > 0) {
@@ -128,6 +130,7 @@ void screen_task(void* arg) {
     }
     ST7789::copy_buffers();
     ST7789::sync_buffers();
+    ST7789::set_backlight(backlight_value_from_level(ui_config_get_backlight_level()));
 
     const TickType_t logo_start_ticks = xTaskGetTickCount();
     while (!protect_init_ok() || xTaskGetTickCount() - logo_start_ticks < pdMS_TO_TICKS(logo_duration_ms)) {

@@ -117,15 +117,6 @@ void UIManager::request_redraw() {
     wake();
 }
 
-void UIManager::apply_saved_display_config() {
-    bool    rotate_180 = ui_config_get_rotation_180();
-    uint8_t level      = ui_config_get_backlight_level();
-
-    // 页面仍使用 240x135 逻辑坐标，旋转映射交给 ST7789 驱动处理。
-    ST7789::set_rotation(rotate_180 ? ST7789::Rotation::HorizontalMirror : ST7789::Rotation::Horizontal);
-    ST7789::set_backlight(backlight_value_from_level(level));
-}
-
 void UIManager::loop_once() {
     // 通知洪泛不能跳过恢复预算；事件保留在队列中，恢复后立即处理。
     // 恢复时间随实际工作耗时变化，未执行工作时无需额外等待。

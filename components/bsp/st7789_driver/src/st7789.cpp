@@ -429,7 +429,8 @@ void set_rotation(Rotation rotation) {
     case Rotation::Horizontal:
         madctl         = 0x60;
         colstart       = COLSTART;
-        rowstart       = ROWSTART;
+        // The 135-row window leaves 52 rows at one edge of the 240-row RAM and 53 at the other.
+        rowstart       = ROWSTART + 1;
         display_width  = WIDTH;
         display_height = HEIGHT;
         break;

@@ -56,11 +56,6 @@ class UIManager {
     bool post_button_event(ButtonId button, ButtonEvent event);
 
     /**
-     * @brief 应用已保存的屏幕方向和背光配置
-     */
-    void apply_saved_display_config();
-
-    /**
      * @brief UI 任务单次循环
      */
     void loop_once();
