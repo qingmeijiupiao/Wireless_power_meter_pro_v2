@@ -77,7 +77,7 @@ int main(){
         for(int wake=0;wake<8 && UiHost::render_times.back()==previous;++wake)ui.loop_once();
         assert(UiHost::render_times.back()-previous==UiHost::periods[page]);
         if(page!=4){
-            assert(ui.post_button_event(ButtonId::Side,ButtonEvent::SHORT_PRESS));
+            assert(ui.post_button_event(ButtonId::Previous,ButtonEvent::SHORT_PRESS));
             ui.loop_once();
         }
     }
@@ -199,15 +199,22 @@ int main(){
     view=feedback.update(status,2800,false);
     assert(view.state==UI::OutputVisual::Off && !view.detail[0]);
     assert(UiHost::requests==before_press+1);
-    UiHost::rotate_180=true;
     const int page=UiHost::current_page;
-    assert(ui.post_button_event(ButtonId::Previous,ButtonEvent::SHORT_PRESS));
-    ui.loop_once();assert(UiHost::current_page==(page+1)%5 && UiHost::last_button==ButtonId::Side);
-    assert(ui.post_button_event(ButtonId::Side,ButtonEvent::SHORT_PRESS));
-    ui.loop_once();assert(UiHost::current_page==page && UiHost::last_button==ButtonId::Previous);
-    assert(ui.post_button_event(ButtonId::Previous,ButtonEvent::LONG_PRESS));
-    ui.loop_once();assert(UiHost::last_button==ButtonId::Side && UiHost::last_event==ButtonEvent::LONG_PRESS);
-    assert(ui.post_button_event(ButtonId::Main,ButtonEvent::PRESS));
-    ui.loop_once();assert(UiHost::requests==before_press+2 && UiHost::last_button==ButtonId::Main);
+    for (const bool rotated : {false, true}) {
+        UiHost::rotate_180=rotated;
+        const auto upper=rotated ? ButtonId::Side : ButtonId::Previous;
+        const auto lower=rotated ? ButtonId::Previous : ButtonId::Side;
+        assert(ui.post_button_event(upper,ButtonEvent::SHORT_PRESS));
+        ui.loop_once();assert(UiHost::current_page==(page+1)%5 && UiHost::last_button==ButtonId::Side);
+        assert(ui.post_button_event(lower,ButtonEvent::SHORT_PRESS));
+        ui.loop_once();assert(UiHost::current_page==page && UiHost::last_button==ButtonId::Previous);
+        assert(ui.post_button_event(upper,ButtonEvent::LONG_PRESS));
+        ui.loop_once();assert(UiHost::last_button==ButtonId::Side && UiHost::last_event==ButtonEvent::LONG_PRESS);
+        assert(ui.post_button_event(lower,ButtonEvent::LONG_PRESS));
+        ui.loop_once();assert(UiHost::last_button==ButtonId::Previous && UiHost::last_event==ButtonEvent::LONG_PRESS);
+        assert(ui.post_button_event(ButtonId::Main,ButtonEvent::PRESS));
+        ui.loop_once();assert(UiHost::last_button==ButtonId::Main);
+    }
+    assert(UiHost::requests==before_press+3);
     puts("PASS: real UIManager: per-page deadlines, early event wake, static modal, history, modal keys, overload budget, tick wrap, rotated navigation");
 }

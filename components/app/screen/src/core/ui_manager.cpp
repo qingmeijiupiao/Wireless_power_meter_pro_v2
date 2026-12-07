@@ -239,7 +239,8 @@ void UIManager::process_button_events() {
 }
 
 void UIManager::handle_button(ButtonId button, ButtonEvent event) {
-    if (button != ButtonId::Main && ui_config_get_rotation_180()) {
+    // 在 0° 下，BOOT 复用键位于屏幕上方，承担下一页和长按功能。
+    if (button != ButtonId::Main && !ui_config_get_rotation_180()) {
         button = button == ButtonId::Side ? ButtonId::Previous : ButtonId::Side;
     }
     if (protection_dialog_active_) {

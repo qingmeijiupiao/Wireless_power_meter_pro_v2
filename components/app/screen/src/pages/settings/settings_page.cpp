@@ -146,7 +146,7 @@ bool SettingsPage::handle_button(ButtonId button, ButtonEvent event) {
         return true;
     }
 
-    // 菜单中下翻页键前进一项，上翻页键回退一项。
+    // 两个导航键循环选择菜单项，长按功能键退出。
     if (button == ButtonId::Side && event == ButtonEvent::SHORT_PRESS) {
         selected_ = static_cast<uint8_t>((selected_ + 1) % ITEM_COUNT);
         return true;
