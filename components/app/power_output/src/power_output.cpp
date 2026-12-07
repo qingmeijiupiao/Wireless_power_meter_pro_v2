@@ -20,18 +20,22 @@
 namespace PowerOutput {
 namespace {
 
+constexpr char TAG[] = "PowerOutput";
+
 /** 所有开启来源统一经过急停仲裁，OFF 永远不被此策略阻断。 */
 class RemoteInterlockPolicy final : public OutputPolicy {
 public:
     OutputResult check(OutputOperation op, bool) override {
-        return op != OutputOperation::OFF && EspNowService::RemoteRegistry::is_inhibited() ?
-            OutputResult::FAIL_PROTECT_ACTIVE : OutputResult::OK;
+        if (op != OutputOperation::OFF && EspNowService::RemoteRegistry::is_inhibited()) {
+            DEVICE_EVENT_W(TAG, "output: request blocked reason=remote_interlock");
+            return OutputResult::FAIL_PROTECT_ACTIVE;
+        }
+        return OutputResult::OK;
     }
     void on_state_applied(OutputOperation, bool) override {}
 };
 static RemoteInterlockPolicy remote_interlock_policy;
 
-constexpr char TAG[] = "PowerOutput";
 constexpr size_t MAX_POLICIES = 8;
 constexpr size_t MAX_CALLBACKS = 8;
 SemaphoreHandle_t transaction_mutex = nullptr;

@@ -17,7 +17,7 @@ def main():
     args = parser.parse_args()
     out = ROOT / 'build_output_check'
     out.mkdir(exist_ok=True)
-    for name in ('esp_err.h', 'esp_log.h', 'esp_timer.h', 'diagnostic_log.h',
+    for name in ('esp_err.h', 'esp_log.h', 'esp_timer.h', 'diagnostic_log.h', 'remote_switch_registry.h',
                  'global_state.h', 'protect.h', 'hardware.h', 'HXC_NVS.h',
                  'driver/gpio.h', 'freertos/FreeRTOS.h', 'freertos/task.h', 'freertos/semphr.h'):
         header = out / name

@@ -16,6 +16,7 @@ constexpr int ESP_OK=0, ESP_FAIL=-1, ESP_ERR_NO_MEM=1, ESP_ERR_INVALID_STATE=2,
 inline const char* esp_err_to_name(int) { return "fake_error"; }
 #define ESP_LOGD(...) ((void)0)
 #define DEVICE_EVENT_I(...) ((void)0)
+#define DEVICE_EVENT_W(...) ((void)0)
 #define ESP_LOGI(...) ((void)0)
 #define ESP_LOGE(...) ((void)0)
 #define ESP_LOGW(...) ((void)0)
@@ -28,6 +29,7 @@ inline esp_err_t gpio_config(const gpio_config_t*) { return ESP_OK; }
 
 namespace Host {
 inline std::atomic<bool> output{false}, pulse{false}, fault{false}, bypass{false};
+inline std::atomic<bool> remote_inhibit{false};
 inline std::atomic<bool> adc_error{false}, disable_error{false}, output_error{false};
 inline std::atomic<bool> disable_bypass_on_idle{false};
 inline std::atomic<int> voltage{2100}, samples{0}, pulses{0}, enables{0};
@@ -46,6 +48,9 @@ inline void gate_wait() {
 }
 inline void gate_release() { std::lock_guard lock(gate_mutex); gate=false; gate_cv.notify_all(); }
 inline void cool() { clock_offset += 600000; }
+}
+namespace EspNowService::RemoteRegistry {
+inline bool is_inhibited() { return Host::remote_inhibit; }
 }
 inline int64_t esp_timer_get_time() {
     return 1 + Host::clock_offset + std::chrono::duration_cast<std::chrono::microseconds>(

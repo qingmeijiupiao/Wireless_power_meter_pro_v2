@@ -147,6 +147,12 @@ int main() {
     assert(on(SOURCE)==R::FAIL_PROTECT_ACTIVE);
     Host::fault=false;
 
+    Host::remote_inhibit=true;
+    assert(request(O::TOGGLE,SOURCE)==R::FAIL_PROTECT_ACTIVE && !get_state());
+    Host::remote_inhibit=false;
+    assert(toggle(SOURCE)==R::OK && get_state());
+    off_and_cool();
+
     // Manual diagnostics reserve the same transaction; no parallel ON may pass.
     Host::gate_on();
     auto manual=std::async(std::launch::async,[&]{return test_short_circuit(measured,SOURCE);});
