@@ -111,10 +111,11 @@
     }
 
     class LineChart {
-      constructor(canvas, color) {
+      constructor(canvas, color, reverseYAxis = false) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d');
         this.color = color;
+        this.reverseYAxis = reverseYAxis;
         this.labels = [];
         this.data = [];
         this.resize();
@@ -152,6 +153,10 @@
         const ticks = niceTicks(min, max, 5);
         min = ticks[0];
         max = ticks[ticks.length - 1];
+        const py = value => {
+          const fraction = (value - min) / (max - min);
+          return padT + plotH * (this.reverseYAxis ? fraction : 1 - fraction);
+        };
 
         ctx.font = '11px Inter,Arial,"Microsoft YaHei",sans-serif';
         ctx.lineWidth = 1;
@@ -160,7 +165,7 @@
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
         for (const tv of ticks) {
-          const y = padT + plotH * (1 - (tv - min) / (max - min));
+          const y = py(tv);
           ctx.beginPath();
           ctx.moveTo(padL, y);
           ctx.lineTo(padL + plotW, y);
@@ -182,7 +187,6 @@
         if (n < 2) return;
 
         const px = i => padL + plotW * i / (n - 1);
-        const py = v => padT + plotH * (1 - (v - min) / (max - min));
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
           const x = px(i), y = py(this.data[i]);
@@ -216,7 +220,7 @@
     }
     function initCharts() {
       charts.voltage = new LineChart($('chartVoltage'), '#dc2626');
-      charts.current = new LineChart($('chartCurrent'), '#16a34a');
+      charts.current = new LineChart($('chartCurrent'), '#16a34a', true);
       charts.power = new LineChart($('chartPower'), '#2563eb');
       charts.temp = new LineChart($('chartTemp'), '#d97706');
     }
